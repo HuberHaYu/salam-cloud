@@ -1,23 +1,21 @@
 {
-  "$comment" : "订单号只存加盐 PBKDF2-SHA256 哈希（由 SalamCloud 在本地计算）。revoked 中的哈希即使已验证过也会失效。不要改 salt/iterations，否则已有哈希全部失效。",
-  "kdf" : {
-    "algorithm" : "PBKDF2-HMAC-SHA256",
-    "iterations" : 100000,
-    "length" : 32,
-    "normalize" : "去掉所有空白字符后转大写",
-    "salt" : "4f45a32f4ea9d9b37a54dd426b3e1640"
+  "$comment": "订单号只存加盐 PBKDF2-SHA256 哈希（由 SalamCloud 在本地计算）。revoked 中的哈希即使已验证过也会失效。不要改 salt/iterations，否则已有哈希全部失效。",
+  "kdf": {
+    "algorithm": "PBKDF2-HMAC-SHA256",
+    "iterations": 100000,
+    "length": 32,
+    "normalize": "去掉所有空白字符后转大写",
+    "salt": "4f45a32f4ea9d9b37a54dd426b3e1640"
   },
-  "manual_orders" : [
+  "manual_orders": [
     "3b01980db57b9024f16c8119c9d794f24b03acde1f1aaed8cfa681a2cfbc7fa1",
     "783b14e6cae8cc84da1e18c3abf7028356b1833cc36cf60c7f1e6b173d4f1102",
     "87457d28758bf1f7672b129198a661a47f02c00ad31a83ea309e04347e669976",
     "a0e1c2877e238c8ebd48ee61bcc6258f3f056376f4334e0543ed8d844cd83031",
     "c67a91b066ce7a9c24c6be95293afb81d97175762b35bf0e82056d5ac9be7e75"
   ],
-  "manual_revoked" : [
-
-  ],
-  "orders" : [
+  "manual_revoked": [],
+  "orders": [
     "0066c346787f94e5bf612a01470c9695324dbb45f3c864c7d94db310126f94a6",
     "00f181d96b59d0b5f0a036530f110985600183a88117e09addac0fc5551b74c5",
     "01fa4c8ed7d9f28801fec1360c49ba1f9bac69a8e444593a226be44ff64e7b10",
@@ -211,6 +209,7 @@
     "4819dfe7c70c2740d9b31ff274a819f52e450bc80b297d81c263abab1466696f",
     "4a390d06758af2e6794406473bd51c7e31af84aaf6c48c4020c76375425281d5",
     "4a4c5489c7d721bf6b0930a79858b47a2247104a719910a14df96b0baf04fe19",
+    "4a9bdcd2af64ac3e9e1639193a22e43f66d829ab76fbf143acfacb587c303e6a",
     "4ac884f61d6494aa4055dc700a62b451b8c58a3afcf6081113b3f6f38b043a33",
     "4aeb4abba20a2e1e339d63f48fa4b0684f951c1a41902bd7fd9f01d380eed02d",
     "4b0e18b75dcd99ed51ecf9b9a73b3bc961f790962a246eed8b68655b631258c7",
@@ -778,7 +777,7 @@
     "fe674b432391326890a69ef6099efc20141e16ef42c762492845cc48ef3925ab",
     "ff4cfdea2abea381cd9a5f90d84db8520fb29589fe05338fab3e1fa60009373e"
   ],
-  "revoked" : [
+  "revoked": [
     "01c10c95a42ceb4f81223ac1eb45ee35564e6894cdfa6381e3775b13f0bd8efb",
     "04a93486949b41cec9102a6147c6a86aab0eceb17d443f0f41ccd4c4e51803fb",
     "3bc58f377da5c20baec1f76a3944d6ff7260574de37fc7a657e0a85023ade462",

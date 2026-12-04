@@ -38,7 +38,8 @@ function fixture(){
   for(const f of prepared){if(f.remove){parts.delete(f.path);continue;}blobs.set(f.hash,f.envelope);parts.set(f.path,f.hash);
    if(f.path==='accounts/library/v1/'+id+'.json')libraries.set(id,{sha:f.hash,envelope:f.envelope});}
   libraryWrites++;
- },commit:async f=>{commits.push(structuredClone(f));for(const file of f)if(file.remove){parts.delete(file.path);if(file.path.startsWith('accounts/library/v1/'))libraries.delete(file.path.split('/').at(-1).replace(/\.json$/,''));}},control:async()=>{controlReads++;return {serial:1,order_gate:{kdf,orders:hashes,revoked:[]}};}};
+ },commit:async f=>{commits.push(structuredClone(f));for(const file of f)if(file.remove){parts.delete(file.path);if(file.path.startsWith('accounts/library/v1/'))libraries.delete(file.path.split('/').at(-1).replace(/\.json$/,''));}},control:async()=>{controlReads++;return {serial:1,order_gate:{kdf,orders:hashes,revoked:[]}};},
+ readJson:async()=>{controlReads++;return {serial:1,order_gate:{kdf,orders:hashes,revoked:[]}};}};
  return {hub,storage,env,commits,libraries,blobs,parts,counts:()=>({reads:libraryReads,writes:libraryWrites}),controlReads:()=>controlReads};
 }
 async function call(hub,path,body,token=''){
@@ -100,6 +101,28 @@ test('existing order cannot reset its password through activation; both login fo
  assert.equal((await call(hub,'/v1/order/login',{order:orderA})).status,401);
  assert.equal((await call(hub,'/v1/order/check',{order:'UNKNOWN_ORDER'})).status,401);
  assert.equal((await call(hub,'/v1/register',{nickname:'anything'})).status,410);
+});
+test('a newly published order is accepted despite a warm stale order cache',async()=>{
+ const f=fixture();
+ await f.storage.put('orderControl',{at:Date.now(),serial:1,gate:{kdf,orders:[hashes[0]],revoked:[]}});
+ let freshReads=0;
+ f.hub.github.readJson=async path=>{
+  assert.equal(path,'api/v1/control.json');freshReads++;
+  return {serial:2,order_gate:{kdf,orders:hashes,revoked:[]}};
+ };
+ const check=await call(f.hub,'/v1/order/check',{order:orderB});
+ assert.equal(check.status,200);assert.equal(freshReads,1);
+ assert.equal((await f.storage.get('orderControl')).serial,2);
+ assert.equal((await call(f.hub,'/v1/order/check',{order:orderA})).status,200);
+ assert.equal(freshReads,1);
+});
+test('unknown orders share a short refresh cooldown',async()=>{
+ const f=fixture();await f.storage.put('orderControl',{at:Date.now(),serial:1,gate:{kdf,orders:hashes,revoked:[]}});
+ let freshReads=0;
+ f.hub.github.readJson=async()=>{freshReads++;return {serial:1,order_gate:{kdf,orders:hashes,revoked:[]}};};
+ for(const order of ['UNKNOWN_ORDER_1','UNKNOWN_ORDER_2'])
+  assert.equal((await call(f.hub,'/v1/order/check',{order})).status,401);
+ assert.equal(freshReads,1);
 });
 test('username rename is unique and old username stops resolving',async()=>{
  const {hub}=fixture(),a=await activate(hub),b=await activate(hub,orderB);

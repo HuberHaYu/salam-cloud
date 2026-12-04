@@ -55,18 +55,27 @@ export class AccountService {
     await this.limit('authentication',1200,3600000);
     await this.limit(await digest(this.env.AUTH_PEPPER,'identity:'+identifier),12,15*60000);
   }
-  async control(){
+  async control(refreshMissing=false){
     let cached=await this.ctx.storage.get('orderControl');
-    if(!cached||Date.now()-cached.at>3600000){
-      const data=await this.github.control(cached?.serial||0);
+    const now=Date.now();
+    if(!cached||now-cached.at>3600000||(refreshMissing&&now-(cached.missCheckedAt||0)>15000)){
+      // A newly purchased order may arrive while the normal one-hour cache is still valid.
+      // Recheck misses against GitHub's current branch, not a lagging public CDN.
+      const data=refreshMissing?await this.github.readJson('api/v1/control.json')
+        :await this.github.control(cached?.serial||0);
       if(!Number.isSafeInteger(data.serial)||data.serial<(cached?.serial||0))throw new Error('Stale order control');
       if(!data?.order_gate?.kdf||!Array.isArray(data.order_gate.orders)||!Array.isArray(data.order_gate.revoked))throw new Error('Invalid order control');
-      cached={at:Date.now(),serial:data.serial,gate:data.order_gate};await this.ctx.storage.put('orderControl',cached);
+      cached={at:Date.now(),serial:data.serial,gate:data.order_gate,
+        missCheckedAt:refreshMissing?Date.now():(cached?.missCheckedAt||0)};
+      await this.ctx.storage.put('orderControl',cached);
     }
     return cached.gate;
   }
   async checkedOrder(input){
-    const order=normalizeOrder(input),gate=await this.control(),hash=await orderHash(order,gate.kdf);
+    const order=normalizeOrder(input);let gate=await this.control(),hash=await orderHash(order,gate.kdf);
+    if(!gate.orders.includes(hash)||gate.revoked.includes(hash)){
+      gate=await this.control(true);hash=await orderHash(order,gate.kdf);
+    }
     if(!gate.orders.includes(hash)||gate.revoked.includes(hash))return null;
     const rootId=await orderId(order,this.env.AUTH_PEPPER),directory=await this.directory();
     return {rootId,id:directory.orders?.[rootId]||rootId,hash,proof:await digest(this.env.AUTH_PEPPER,'order-proof:'+order)};

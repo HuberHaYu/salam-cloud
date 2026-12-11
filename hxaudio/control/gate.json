@@ -5,5 +5,8 @@
   "rollout_start": "2026-12-11T00:00:00Z",
   "rollout_hours": 168,
   "rollout_percent": 100,
-  "message": "请验证您的 HXAudio Pro 主订单编号。SalamPlayer 订单不能用于此处。"
+  "message": "请输入购买 HXAudio Pro 的主订单编号。",
+  "phase": "collect",
+  "validation_round": 0,
+  "grace_minutes": 30
 }

@@ -1,0 +1,13 @@
+{
+  "productId": "12466666",
+  "kdf": {
+    "algorithm": "PBKDF2-HMAC-SHA256",
+    "salt": "6e329830606362e426274eb0a6d259c556700ca918b2718f2d4243c18c5dca69",
+    "iterations": 100000,
+    "length": 32
+  },
+  "orders": [],
+  "revoked": [],
+  "manual_orders": [],
+  "manual_revoked": []
+}

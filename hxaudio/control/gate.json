@@ -1,6 +1,6 @@
 {
   "challenge": 1,
-  "enabled": true,
+  "enabled": false,
   "grace_minutes": 30,
   "message": "请输入购买 HXAudio Pro 的主订单编号。",
   "phase": "verify",

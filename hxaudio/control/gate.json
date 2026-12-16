@@ -3,10 +3,10 @@
   "enabled": true,
   "grace_minutes": 30,
   "message": "请输入购买 HXAudio Pro 的主订单编号。",
-  "phase": "collect",
+  "phase": "verify",
   "productId": "12466666",
   "rollout_hours": 168,
   "rollout_percent": 100,
   "rollout_start": "2026-12-12T06:40:36.124891+00:00",
-  "validation_round": 0
+  "validation_round": 1
 }
